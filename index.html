@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sloan Video Essay Practice</title>
+  <style>
+    :root{
+      --bg:#0b0d10;--card:#12151a;--ink:#e8ecf1;--muted:#97a1ad;--accent:#7cacf8;--warn:#f5b73b;--danger:#ff6b6b;--ok:#3ddc97;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--ink); background: radial-gradient(1200px 800px at 20% -10%, #1b2130 0%, #0b0d10 60%);
+      min-height:100dvh; display:grid; place-items:center; padding:24px;
+    }
+    .app{ width: min(860px, 100%); }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)), var(--card);
+      border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:24px; box-shadow:0 10px 30px rgba(0,0,0,0.35);
+    }
+    h1{font-size: clamp(22px, 3vw, 28px); margin:0 0 6px 0}
+    p.sub{color:var(--muted); margin:0 0 18px}
+    .row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+    .spacer{flex:1}
+    .btn{
+      appearance:none; border:1px solid rgba(255,255,255,0.14); background:#1a2232; color:var(--ink); padding:12px 16px; border-radius:12px; cursor:pointer; font-weight:600;
+    }
+    .btn:hover{filter:brightness(1.08)}
+    .btn.primary{ background:linear-gradient(180deg, #4d77ff, #3c64eb); border-color:#5774ff; }
+    .btn.ghost{ background:transparent }
+
+    .select{
+      appearance:none; background:#1a2232; color:var(--ink);
+      border:1px solid rgba(255,255,255,0.14); border-radius:12px;
+      padding:10px 12px; font-weight:600; cursor:pointer;
+    }
+
+    .stage{
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      min-height: 200px;
+      text-align:center; padding:36px 16px; border-radius:12px;
+      background:rgba(255,255,255,0.03); border:1px dashed rgba(255,255,255,0.1);
+    }
+    .question{
+      font-size: clamp(22px, 3.4vw, 34px);
+      line-height:1.4; margin:8px auto 4px; max-width:60ch;
+      display:block;
+    }
+    .timer{
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(18px, 3vw, 28px);
+      font-weight:700;
+      margin: 8px 0 12px;
+      color: var(--muted);
+      text-align:center;
+    }
+    .phase{ text-transform:uppercase; letter-spacing: .16em; font-size:12px; color:var(--muted)}
+    .pill{ display:inline-block; padding:6px 10px; border-radius:999px; background:rgba(124,172,248,.12); color:#cfe0ff; font-weight:600; font-size:12px }
+    .danger{ color:var(--danger) }
+    .grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:12px }
+    .tile{ padding:16px; border:1px solid rgba(255,255,255,0.1); border-radius:12px; background:rgba(255,255,255,0.03) }
+    .muted{ color:var(--muted) }
+    .foot{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:18px }
+    details summary{cursor:pointer; color:#cfe0ff}
+    textarea{ width:100%; min-height:140px; background:#0f141d; color:var(--ink); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px; font: inherit }
+    .kbd{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background:#0e1420; border:1px solid rgba(255,255,255,0.1); border-radius:6px; padding:1px 6px; font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card" id="screen-setup">
+      <h1>Sloan Video Essay Practice</h1>
+      <p class="sub"></p>
+      <div class="row" style="margin:8px 0 16px">
+        <label class="toggle" style="gap:8px; display:inline-flex; align-items:center; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:8px 10px;">
+          <span>Number of questions</span>
+          <select id="questionCount" class="select" style="margin-left:10px">
+            <option value="1" selected>1 (default)</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+          </select>
+        </label>
+
+        <span class="spacer"></span>
+        <button class="btn primary" id="startBtn">Start Practice</button>
+      </div>
+      <details>
+        <summary>✏️ Edit question bank (optional)</summary>
+        <p class="muted" style="margin:8px 0">One per line. Your edits apply only in this browser tab.</p>
+        <textarea id="questionEditor"></textarea>
+        <div class="foot">
+          <button class="btn" id="saveQuestions">Save Questions</button>
+          <span class="muted">Tip: Press <span class="kbd">Tab</span> to start from the main screen.</span>
+        </div>
+      </details>
+    </div>
+
+    <div class="card" id="screen-session" style="display:none">
+      <div class="row">
+        <div class="pill" id="pillProgress">Question 1 of 1</div>
+        <span class="spacer"></span>
+        <button class="btn ghost" id="skipBtn">Skip</button>
+        <button class="btn ghost" id="quitBtn">Quit</button>
+      </div>
+
+      <div class="timer" id="timer">00:10</div>
+
+      <div class="stage" style="margin-top:8px">
+        <div class="phase" id="phase">Get Ready</div>
+        <div class="question" id="questionText">—</div>
+      </div>
+
+      <p class="sub" id="hint" style="margin-top:12px"></p>
+    </div>
+
+    <div class="card" id="screen-end" style="display:none">
+      <h1>Session complete</h1>
+      <p class="sub">Review the questions you answered. Re-run to practice again.</p>
+      <div class="grid" id="resultsGrid"></div>
+      <div class="foot">
+        <button class="btn primary" id="restartBtn">Start New Practice</button>
+        <span class="muted">Keyboard: <span class="kbd">Tab</span> can start from the home screen.</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+;(() => {
+  "use strict";
+
+  // ======== Configuration ========
+  const PREP_SECONDS = 10;
+  const ANSWER_SECONDS = 60;
+  const DEFAULT_SESSION_COUNT = 1; // default changed to 1
+
+  const DEFAULT_QUESTIONS = [
+    "Tell me about a situation where you had to confront someone about their actions or behaviors that went against your values.",
+    "What is a trait of yours that is currently underutilized in your work or school environment?",
+    "Talk about a time when you left your comfort zone",
+    "How would you react if your supervisor told you to do something that you believed to be unethical or against company policies?",
+    "What motivates you?",
+    "Tell us about a mistake you made.",
+    "How would a professional colleague describe you?",
+    "What is your greatest achievement?",
+    "Discuss a time you had to get yourself out of an awkward situation",
+    "How would you go about learning a skill",
+    "Tell us about a time a classmate or colleague wasn’t contributing to a group project. What did you do?",
+    "What’s your biggest fear?",
+    "Describe a situation where you had to admit a mistake or failure.",
+    "Tell us about an interest you have and never pursued.",
+    "Tell us about a group task where one of the team members was underperforming",
+    "What is your favorite motto or quote, and why",
+    "Tell us about a time when a colleague at work faced a significant challenge, and you helped them with it.",
+    "What do you think about green energy",
+    "If money was not a concern. what would you do?",
+    "Describe a project that you had to use your analytical abilities",
+    "What is an interesting project you worked on during an internship?",
+    "Tell us about a time you failed, what did you do and what did you learn from it?",
+    "What was the most stressful situation you’ve been in at school / work?",
+    "Tell us about a time when you had to lead communications in a crisis",
+    "Tell us about a time when you had to communicate regularly with stakeholders. How did you ensure the stakeholders were informed and satisfied?",
+    "Describe a time when you had to make a decision with incomplete information.",
+    "What is your greatest fear?",
+    "Imagine you woke up to 2000 emails but you could only answer 300. What would you do?",
+    "What are the characteristics of the best boss or professor you ever had? What made him or her great? Why?",
+    "What was the biggest challenge you faced this week?"
+  ];
+
+  // ======== DOM ========
+  const el = (id) => document.getElementById(id);
+  const screens = { setup: el('screen-setup'), session: el('screen-session'), end: el('screen-end') };
+  const startBtn = el('startBtn');
+  const questionCount = el('questionCount');
+  const skipBtn = el('skipBtn');
+  const quitBtn = el('quitBtn');
+  const restartBtn = el('restartBtn');
+  const pillProgress = el('pillProgress');
+  const questionText = el('questionText');
+  const timer = el('timer');
+  const phase = el('phase');
+  const hint = el('hint');
+  const resultsGrid = el('resultsGrid');
+  const questionEditor = el('questionEditor');
+  const saveQuestionsBtn = el('saveQuestions');
+
+  // ======== State ========
+  let allQuestions = [...DEFAULT_QUESTIONS];
+  let sessionQuestions = [];
+  let asked = [];
+  let idx = 0;
+  let interval = null;
+  let remaining = 0;
+  let currentPhase = 'idle'; // 'prep' | 'answer' | 'interstitial'
+  let interstitialNext = null;
+
+  // Prefill editor
+  if (questionEditor) questionEditor.value = DEFAULT_QUESTIONS.join('\n');
+
+  // ======== Utilities ========
+  function show(screen){
+    Object.values(screens).forEach(s => s && (s.style.display = 'none'));
+    if (screens[screen]) screens[screen].style.display = 'block';
+  }
+
+  function shuffle(arr){
+    const a = [...arr];
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function getDesiredCount(){
+    const raw = (questionCount && questionCount.value) ? parseInt(questionCount.value, 10) : DEFAULT_SESSION_COUNT;
+    if (Number.isNaN(raw)) return DEFAULT_SESSION_COUNT;
+    return Math.max(1, Math.min(10, raw));
+  }
+
+  function renderTime(s){
+    const mm = String(Math.floor(s/60)).padStart(2,'0');
+    const ss = String(s%60).padStart(2,'0');
+    timer.textContent = `${mm}:${ss}`;
+    if(s <= 5){ timer.classList.add('danger'); } else { timer.classList.remove('danger'); }
+  }
+
+  function startCountdown(seconds, onDone){
+    clearInterval(interval);
+    remaining = seconds;
+    renderTime(remaining);
+    interval = setInterval(() => {
+      remaining--;
+      renderTime(remaining);
+      if(remaining <= 0){
+        clearInterval(interval);
+        onDone && onDone();
+      }
+    }, 1000);
+  }
+
+  function flash(node, text, ms=1200){
+    if(!node) return;
+    const originalHTML = node.innerHTML;
+    node.textContent = text;
+    setTimeout(()=>{ node.innerHTML = originalHTML; }, ms);
+  }
+
+  function escapeHtml(str){
+    return str.replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
+  }
+
+  // ======== Flow ========
+  function updateProgress(){
+    const total = sessionQuestions.length;
+    pillProgress.textContent = `Question ${Math.min(idx+1,total)} of ${total}`;
+  }
+
+  function startSession(){
+    asked = [];
+    idx = 0;
+    const count = getDesiredCount();
+    sessionQuestions = shuffle(allQuestions).slice(0, count);
+    updateProgress();
+    show('session');
+    nextQuestion();
+  }
+
+  function nextQuestion(){
+    updateProgress();
+    questionText.textContent = sessionQuestions[idx] || '…';
+    startPrepPhase();
+  }
+
+  function startPrepPhase(){
+    currentPhase = 'prep';
+    phase.textContent = 'Prep';
+    hint.innerHTML = '';
+    startCountdown(PREP_SECONDS, startAnswerPhase);
+  }
+
+  function startAnswerPhase(){
+    currentPhase = 'answer';
+    phase.textContent = 'Answer';
+    hint.innerHTML = '';
+    startCountdown(ANSWER_SECONDS, finishAnswerPhase);
+  }
+
+  function finishAnswerPhase(){
+    asked.push({ q: sessionQuestions[idx], when: new Date().toLocaleString() });
+    interstitial(() => {
+      if(idx < sessionQuestions.length - 1){
+        idx++;
+        nextQuestion();
+      } else {
+        finishSession();
+      }
+    });
+  }
+
+  function interstitial(next){
+    currentPhase = 'interstitial';
+    interstitialNext = next;
+    phase.textContent = 'Next question coming…';
+    hint.textContent = '';
+    let s = 2;
+    renderTime(s);
+    clearInterval(interval);
+    interval = setInterval(()=>{
+      s--; renderTime(s);
+      if(s<=0){
+        clearInterval(interval);
+        const cb = interstitialNext; interstitialNext = null;
+        cb && cb();
+      }
+    }, 1000);
+  }
+
+  function finishSession(){
+    clearInterval(interval);
+    buildResults();
+    show('end');
+    currentPhase = 'idle';
+  }
+
+  function buildResults(){
+    resultsGrid.innerHTML = '';
+    if(asked.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'tile';
+      empty.innerHTML = '<div class="muted">No questions recorded for this session.</div>';
+      resultsGrid.appendChild(empty);
+      return;
+    }
+    asked.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.className = 'tile';
+      div.innerHTML = `
+        <div class="muted" style="font-size:12px; text-transform:uppercase; letter-spacing:.14em">Question ${i+1}</div>
+        <div style="margin:6px 0 8px; font-weight:600">${escapeHtml(item.q)}</div>
+        <div class="muted" style="font-size:12px">Practiced: ${item.when}</div>
+      `;
+      resultsGrid.appendChild(div);
+    });
+  }
+
+  function quitSession(){
+    clearInterval(interval);
+    asked = [];
+    timer.textContent = '00:00';
+    show('setup');
+    flash(startBtn, 'Quit', 1000);
+    currentPhase = 'idle';
+  }
+
+  function skipPhase(){
+    if(currentPhase === 'prep'){
+      clearInterval(interval);
+      startAnswerPhase();
+    } else if(currentPhase === 'answer'){
+      clearInterval(interval);
+      finishAnswerPhase();
+    } else if(currentPhase === 'interstitial'){
+      clearInterval(interval);
+      const cb = interstitialNext; interstitialNext = null;
+      cb && cb();
+    }
+  }
+
+  // ======== Events ========
+  startBtn && startBtn.addEventListener('click', startSession);
+  skipBtn && skipBtn.addEventListener('click', skipPhase);
+  quitBtn && quitBtn.addEventListener('click', quitSession);
+  restartBtn && restartBtn.addEventListener('click', () => { show('setup'); });
+
+  // Keyboard: Tab starts from setup screen
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Tab'){
+      if(screens.setup && screens.setup.style.display !== 'none'){
+        e.preventDefault();
+        startSession();
+      }
+    }
+  });
+
+  // Start on setup
+  show('setup');
+})();
+</script>
+
+</body>
+</html>
